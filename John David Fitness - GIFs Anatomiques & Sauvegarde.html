@@ -1,0 +1,2082 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>John David Fitness — Haut du Corps & Abdos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .ring-progress { transition: stroke-dashoffset 0.1s linear, stroke 0.3s ease; }
+
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Shimmer de chargement discret sur fond blanc pur */
+    @keyframes gifShimmer {
+      0% { background-position: -200% 0; }
+      100% { background-position: 200% 0; }
+    }
+    .gif-shimmer {
+      background: linear-gradient(90deg, #f8fafc 25%, #f1f5f9 50%, #f8fafc 75%);
+      background-size: 200% 100%;
+      animation: gifShimmer 1.3s ease-in-out infinite;
+    }
+
+    /* Modale : fond blanc pur + zoom x2 avec glisser fluide */
+    #modal-viewport {
+      touch-action: none;
+      background-color: #ffffff;
+    }
+    #modal-viewport.zoomed {
+      cursor: grab;
+    }
+    #modal-viewport.zoomed:active {
+      cursor: grabbing;
+    }
+    #modal-stage {
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #modal-stage.dragging {
+      transition: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col antialiased selection:bg-red-500/20">
+
+  <!-- ==================== EN-TÊTE FIXE ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <!-- Logo Monogramme JDF -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 flex items-center justify-center shadow-md border border-slate-700 shrink-0 relative overflow-hidden">
+          <div class="absolute inset-x-0 bottom-0 h-1 bg-red-600"></div>
+          <span class="text-[13px] font-black tracking-tighter text-white leading-none">JD<span class="text-red-500">F</span></span>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 leading-none truncate">John David <span class="text-red-600">Fitness</span></h1>
+          <p class="text-[11px] text-slate-500 font-semibold mt-0.5 truncate">Haut du corps & Abdos</p>
+        </div>
+      </div>
+
+      <!-- Navigation Desktop -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+        <button onclick="switchTab('seance')" data-nav="seance" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+          Ma Séance
+        </button>
+        <button onclick="switchTab('exercices')" data-nav="exercices" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          Exercices
+        </button>
+        <button onclick="switchTab('chrono')" data-nav="chrono" class="nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Chrono
+        </button>
+      </nav>
+
+      <!-- Actions : Sauvegarde & Son -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openBackupModal()" title="Sauvegarde : Exporter / Importer mes séances" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors flex items-center gap-1.5 text-xs font-bold">
+          <svg class="w-4 h-4 text-slate-700" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Sauvegarde</span>
+        </button>
+        <button onclick="toggleSound()" id="header-sound-btn" title="Activer/Couper le bip sonore" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors"></button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== CONTENU PRINCIPAL ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-5 pb-36 md:pb-24">
+
+    <!-- ========== ONGLET 1 : MA SÉANCE ========== -->
+    <section id="tab-seance" class="space-y-5">
+      <!-- Programmes prêts à l'emploi -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm">
+        <div class="mb-3.5">
+          <h2 class="text-base font-extrabold text-slate-900">Programmes Haut du Corps & Abdos</h2>
+          <p class="text-xs text-slate-500 mt-0.5">Choisissez un programme de reprise ou composez votre séance sur mesure</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5" id="templates-container"></div>
+      </div>
+
+      <!-- En-tête de la séance active -->
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-50 text-red-600 border border-red-200">Séance active</span>
+              <span id="session-progress-text" class="text-xs font-semibold text-slate-500">0 / 0 séries</span>
+            </div>
+            <h2 id="session-title" class="text-xl font-extrabold text-slate-900 mt-1">Haut du corps Complet</h2>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="switchTab('exercices')" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-bold border border-slate-200 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              Ajouter
+            </button>
+            <button onclick="openFinishModal()" class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-bold shadow-md shadow-red-600/20 transition flex items-center justify-center gap-1.5">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+              Terminer et enregistrer
+            </button>
+          </div>
+        </div>
+
+        <div class="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden border border-slate-200/70">
+          <div id="session-progress-bar" class="h-full bg-red-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span class="text-xs sm:text-sm font-bold text-slate-700">Repos auto :</span>
+          </div>
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button onclick="setAutoRestOption(0)" id="autorest-btn-0" class="px-3 py-1 rounded-lg text-xs font-bold transition">Off</button>
+            <button onclick="setAutoRestOption(60)" id="autorest-btn-60" class="px-3 py-1 rounded-lg text-xs font-bold transition">60s</button>
+            <button onclick="setAutoRestOption(90)" id="autorest-btn-90" class="px-3 py-1 rounded-lg text-xs font-bold transition">90s</button>
+            <button onclick="setAutoRestOption(120)" id="autorest-btn-120" class="px-3 py-1 rounded-lg text-xs font-bold transition">120s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Liste des exercices actifs -->
+      <div id="active-exercises-list" class="space-y-4"></div>
+
+      <!-- Section Historique des séances (pliable / dépliable) -->
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 flex items-center justify-between gap-3">
+          <button onclick="toggleHistorySection()" class="flex items-center gap-2.5 text-left flex-1 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <h3 class="text-base font-extrabold text-slate-900 truncate">Historique des séances</h3>
+                <span id="history-count-pill" class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0</span>
+              </div>
+              <p class="text-xs text-slate-500">Consultez vos séances passées et vos charges</p>
+            </div>
+            <svg id="history-chevron" class="w-5 h-5 text-slate-400 transition-transform duration-200 ml-auto shrink-0" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+          <button onclick="openBackupModal()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 text-slate-700 border border-slate-200 text-xs font-bold transition shrink-0 flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exporter / Importer
+          </button>
+        </div>
+
+        <div id="history-section-body" class="hidden border-t border-slate-100 p-4 sm:p-5 bg-slate-50/60 space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ========== ONGLET 2 : EXERCICES ========== -->
+    <section id="tab-exercices" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 space-y-4 shadow-sm">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900">Exercices Haut du Corps & Abdos</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">16 mouvements animés. Touchez une animation pour l'agrandir.</p>
+        </div>
+
+        <div class="relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+          <input type="text" id="exercise-search" oninput="renderExercisesLibrary()" placeholder="Rechercher un exercice, un muscle ou un matériel..." class="w-full pl-11 pr-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-red-500 focus:ring-2 focus:ring-red-500/20 outline-none text-sm text-slate-900 placeholder-slate-400 transition-all" />
+        </div>
+
+        <div id="category-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      </div>
+
+      <div class="flex items-center justify-between px-1">
+        <span id="library-count" class="text-xs font-bold text-slate-500 uppercase tracking-wider">16 exercices</span>
+      </div>
+
+      <div id="exercises-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ========== ONGLET 3 : CHRONO ========== -->
+    <section id="tab-chrono" class="hidden space-y-5">
+      <div class="bg-white border border-slate-200 p-1.5 rounded-2xl grid grid-cols-2 gap-1.5 max-w-md mx-auto shadow-sm">
+        <button onclick="switchChronoMode('timer')" id="mode-btn-timer" class="py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          Minuteur de repos
+        </button>
+        <button onclick="switchChronoMode('stopwatch')" id="mode-btn-stopwatch" class="py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          Chronomètre
+        </button>
+      </div>
+
+      <!-- MINUTEUR DE REPOS -->
+      <div id="chrono-panel-timer" class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg mx-auto shadow-sm flex flex-col items-center">
+        <div class="relative w-64 h-64 flex items-center justify-center my-2">
+          <svg class="w-full h-full -rotate-90" viewBox="0 0 220 220">
+            <circle cx="110" cy="110" r="98" stroke="#e2e8f0" stroke-width="11" fill="none" />
+            <circle id="timer-ring" cx="110" cy="110" r="98" stroke="#dc2626" stroke-width="11" fill="none" stroke-linecap="round" stroke-dasharray="615.75" stroke-dashoffset="0" class="ring-progress" />
+          </svg>
+          <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+            <span class="text-xs font-bold uppercase tracking-widest text-red-600 mb-1" id="timer-status-label">Repos prêt</span>
+            <span id="timer-display" class="text-5xl font-extrabold font-mono tracking-tight text-slate-900">01:30</span>
+            <div class="flex items-center gap-2.5 mt-3">
+              <button onclick="adjustTimer(-15)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 active:scale-95 transition">- 15s</button>
+              <button onclick="adjustTimer(15)" class="px-3.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 border border-slate-200 active:scale-95 transition">+ 15s</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-3 w-full mt-5">
+          <button onclick="resetTimer()" class="p-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold border border-slate-200 transition active:scale-95" title="Réinitialiser">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button onclick="toggleTimer()" id="timer-toggle-btn" class="flex-1 py-4 px-6 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-base shadow-md shadow-red-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2">
+            Démarrer
+          </button>
+        </div>
+
+        <div class="w-full mt-6 pt-5 border-t border-slate-100">
+          <p class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 text-center">Durées rapides</p>
+          <div class="grid grid-cols-4 gap-2">
+            <button onclick="setTimerPreset(45)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold text-slate-700 border border-slate-200 transition">45s</button>
+            <button onclick="setTimerPreset(60)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold text-slate-700 border border-slate-200 transition">60s</button>
+            <button onclick="setTimerPreset(90)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold text-slate-700 border border-slate-200 transition">90s</button>
+            <button onclick="setTimerPreset(120)" class="py-2.5 rounded-xl bg-slate-100 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-xs font-bold text-slate-700 border border-slate-200 transition">120s</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHRONOMÈTRE SÉRIE / GAINAGE -->
+      <div id="chrono-panel-stopwatch" class="hidden bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 max-w-lg mx-auto shadow-sm flex flex-col items-center">
+        <span class="text-xs font-bold uppercase tracking-widest text-slate-500 mb-2">Idéal pour le gainage & séries</span>
+        <div id="sw-display" class="text-5xl sm:text-6xl font-extrabold font-mono tracking-tight text-slate-900 my-6 tabular-nums">
+          00:00<span class="text-3xl text-red-600">.0</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5 w-full mt-2">
+          <button onclick="resetStopwatch()" class="py-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-200 transition active:scale-95">
+            Réinitialiser
+          </button>
+          <button onclick="toggleStopwatch()" id="sw-toggle-btn" class="py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition active:scale-95">
+            Démarrer
+          </button>
+          <button onclick="recordLap()" class="py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition active:scale-95">
+            Tour
+          </button>
+        </div>
+
+        <div class="w-full mt-6 pt-5 border-t border-slate-100">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Tours enregistrés</span>
+            <span id="sw-laps-count" class="text-xs text-slate-500 font-semibold">0 tour</span>
+          </div>
+          <div id="sw-laps-list" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+            <p class="text-center text-xs text-slate-400 py-4">Appuyez sur « Tour » pendant l'effort pour enregistrer vos temps.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BARRE FLOTTANTE PERSISTANTE ==================== -->
+  <div id="mini-chrono-bar" class="hidden fixed bottom-20 md:bottom-5 left-4 right-4 md:left-auto md:right-6 md:w-96 z-40 bg-slate-900 text-white border border-slate-700 rounded-2xl p-3 shadow-2xl flex items-center justify-between gap-2">
+    <button onclick="switchTab('chrono')" class="flex items-center gap-3 text-left flex-1 min-w-0">
+      <div class="w-10 h-10 rounded-xl bg-red-600/25 text-red-400 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </div>
+      <div class="truncate">
+        <p id="mini-chrono-label" class="text-[11px] font-bold uppercase tracking-wider text-red-400">Repos en cours</p>
+        <p id="mini-chrono-time" class="text-xl font-extrabold font-mono text-white leading-tight">01:30</p>
+      </div>
+    </button>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="mini-plus15-btn" onclick="adjustTimer(15)" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">+15s</button>
+      <button onclick="toggleActiveMiniChrono()" id="mini-pause-btn" class="p-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white transition" title="Pause / Reprendre">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+      </button>
+      <button onclick="stopActiveMiniChrono()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition" title="Arrêter">
+        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION MOBILE ==================== -->
+  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-2 shadow-lg">
+    <div class="grid grid-cols-3 h-16 max-w-md mx-auto">
+      <button onclick="switchTab('seance')" data-nav="seance" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span>Ma Séance</span>
+      </button>
+      <button onclick="switchTab('exercices')" data-nav="exercices" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+        <span>Exercices</span>
+      </button>
+      <button onclick="switchTab('chrono')" data-nav="chrono" class="nav-btn-mobile flex flex-col items-center justify-center gap-1 text-xs font-bold transition-colors">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Chrono</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALE EXERCICE ÉPURÉE (GIF + ZOOM x2 UNIQUEMENT) ==================== -->
+  <div id="exercise-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" onclick="if(event.target===this) closeExerciseModal()">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-lg w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <p id="modal-category" class="text-[11px] font-extrabold text-red-600 uppercase tracking-wider truncate"></p>
+          <h3 id="modal-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight truncate"></h3>
+        </div>
+        <button onclick="closeExerciseModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-4">
+        <!-- GIF grand format sur fond blanc pur + bouton unique Zoom x2 -->
+        <div id="modal-viewport" class="w-full h-72 sm:h-80 rounded-2xl border border-slate-200 flex items-center justify-center overflow-hidden select-none relative">
+          <div id="modal-stage" class="w-full h-full flex items-center justify-center p-2">
+            <img id="modal-gif-img" src="" alt="" class="w-full h-full object-contain pointer-events-none select-none opacity-0 transition-opacity duration-300" />
+            <div id="modal-gif-loader" class="absolute inset-0 gif-shimmer flex items-center justify-center">
+              <span class="text-xs font-semibold text-slate-400">Chargement de l'animation...</span>
+            </div>
+          </div>
+          <button onclick="toggleModalZoom()" id="btn-zoom-x2" class="absolute bottom-3 right-3 px-3.5 py-2 rounded-xl bg-slate-900/85 hover:bg-red-600 text-white text-xs font-bold shadow-md backdrop-blur-sm transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+            <span id="btn-zoom-label">Zoom ×2</span>
+          </button>
+        </div>
+
+        <div id="modal-details" class="space-y-3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : SAUVEGARDE (EXPORTER / IMPORTER .JSON) ==================== -->
+  <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeBackupModal()">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Sauvegarde de mes séances</h3>
+          <p class="text-xs text-slate-500">Exportez ou restaurez vos données (.json)</p>
+        </div>
+        <button onclick="closeBackupModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-4">
+        <!-- Résumé des données locales -->
+        <div id="backup-current-summary" class="grid grid-cols-2 gap-2.5 bg-slate-50 border border-slate-200 rounded-2xl p-3.5 text-center"></div>
+
+        <!-- Bouton Exporter -->
+        <div class="space-y-2">
+          <button onclick="exportBackupFile()" class="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-red-600 text-white font-extrabold text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            Exporter mes séances (.json)
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">Télécharge un mini fichier contenant votre séance active, tout votre historique et vos réglages.</p>
+        </div>
+
+        <hr class="border-slate-100" />
+
+        <!-- Zone Importer -->
+        <div class="space-y-3">
+          <label class="block w-full py-3.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-dashed border-slate-300 text-slate-800 font-bold text-sm text-center cursor-pointer transition">
+            <span class="flex items-center justify-center gap-2">
+              <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+              Importer une sauvegarde (.json)
+            </span>
+            <input type="file" id="backup-file-input" accept=".json,application/json" onchange="handleBackupFileSelect(event)" class="hidden" />
+          </label>
+
+          <!-- Aperçu avant application -->
+          <div id="backup-import-preview" class="hidden bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+            <div class="flex items-start gap-2.5">
+              <svg class="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <p id="backup-import-info" class="text-xs sm:text-sm font-bold text-emerald-950 leading-snug"></p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <button onclick="applyBackupImport('merge')" class="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">Fusionner</button>
+              <button onclick="applyBackupImport('replace')" class="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs transition">Tout remplacer</button>
+              <button onclick="cancelBackupImport()" class="py-2.5 px-3 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 font-bold text-xs transition">Annuler</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALE : TERMINER LA SÉANCE ==================== -->
+  <div id="finish-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this) closeFinishModal()">
+    <div class="bg-white border border-slate-200 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center gap-3">
+        <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center border border-red-100">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Terminer la séance ?</h3>
+          <p class="text-xs text-slate-500">Votre résumé et vos charges seront enregistrés dans l'historique.</p>
+        </div>
+      </div>
+      <div id="finish-summary-stats" class="grid grid-cols-3 gap-2.5 bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center"></div>
+      <div class="flex items-center gap-2.5 pt-1">
+        <button onclick="closeFinishModal()" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">Annuler</button>
+        <button onclick="confirmFinishSession()" class="flex-1 py-3 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none w-[92%] max-w-sm flex flex-col items-center gap-2"></div>
+
+  <!-- ==================== LOGIQUE JAVASCRIPT ==================== -->
+  <script>
+    /* =========================================================================
+       1. BASE DE DONNÉES : 16 EXERCICES HAUT DU CORPS & ABDOS + RÈGLES GIF
+       ========================================================================= */
+    const CATEGORIES = ['Tous', 'Pectoraux', 'Dos', 'Épaules', 'Abdos'];
+
+    const EXERCISES_DB = [
+      // ==================== ÉPAULES (4) ====================
+      {
+        id: 'dev-militaire-barre',
+        name: 'Développé militaire barre',
+        category: 'Épaules',
+        primaryMuscles: ['Deltoïdes'],
+        secondaryMuscles: ['Triceps', 'Haut des pectoraux'],
+        equipment: 'Barre olympique',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 10, defaultWeight: 25, defaultRest: 90,
+        postureTip: 'Gainez fort les abdos et les fessiers, poussez la barre à la verticale sans cambrer le bas du dos.',
+        gifMatch: {
+          muscles: ['delts'],
+          exact: ['barbell standing overhead press', 'barbell shoulder press', 'barbell military press', 'standing barbell overhead press'],
+          require: ['barbell', 'press'],
+          bonus: ['standing', 'overhead', 'military', 'shoulder'],
+          avoid: ['seated', 'behind', 'smith', 'band', 'dumbbell', 'one arm', 'arnold', 'bradford', 'clean']
+        }
+      },
+      {
+        id: 'dev-epaules-halteres',
+        name: 'Développé épaules haltères',
+        category: 'Épaules',
+        primaryMuscles: ['Deltoïdes antérieur & moyen'],
+        secondaryMuscles: ['Triceps'],
+        equipment: 'Banc & Haltères',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 10, defaultRest: 90,
+        postureTip: 'Dos plaqué au dossier, poussez les haltères vers le haut sans verrouiller brusquement les coudes.',
+        gifMatch: {
+          muscles: ['delts'],
+          exact: ['dumbbell seated shoulder press', 'dumbbell shoulder press', 'seated dumbbell shoulder press'],
+          require: ['dumbbell', 'press'],
+          bonus: ['seated', 'shoulder', 'overhead'],
+          avoid: ['arnold', 'alternate', 'one arm', 'band', 'standing', 'twist', 'ball', 'smith']
+        }
+      },
+      {
+        id: 'elevations-laterales',
+        name: 'Élévations latérales haltères',
+        category: 'Épaules',
+        primaryMuscles: ['Deltoïde moyen'],
+        secondaryMuscles: ['Trapèzes supérieurs'],
+        equipment: 'Haltères',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 15, defaultWeight: 6, defaultRest: 60,
+        postureTip: 'Montez les coudes à hauteur d\'épaules avec une charge légère, épaules basses et buste immobile.',
+        gifMatch: {
+          muscles: ['delts'],
+          exact: ['dumbbell lateral raise', 'dumbbell side lateral raise', 'dumbbell standing lateral raise'],
+          require: ['dumbbell', 'lateral', 'raise'],
+          bonus: ['side', 'standing'],
+          avoid: ['bent', 'rear', 'seated', 'cable', 'band', 'leaning', 'one arm', 'lying', 'incline', 'front']
+        }
+      },
+      {
+        id: 'elevations-frontales',
+        name: 'Élévations frontales haltères',
+        category: 'Épaules',
+        primaryMuscles: ['Deltoïde antérieur'],
+        secondaryMuscles: ['Haut des pectoraux'],
+        equipment: 'Haltères',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 6, defaultRest: 60,
+        postureTip: 'Montez les haltères devant vous jusqu\'à hauteur d\'épaules sans balancer le buste en arrière.',
+        gifMatch: {
+          muscles: ['delts'],
+          exact: ['dumbbell front raise', 'dumbbell standing front raise'],
+          require: ['dumbbell', 'front', 'raise'],
+          bonus: ['standing'],
+          avoid: ['alternate', 'seated', 'barbell', 'cable', 'plate', 'band', 'incline', 'lying', 'one arm', 'hammer']
+        }
+      },
+
+      // ==================== PECTORAUX (4) ====================
+      {
+        id: 'dev-couche-halteres',
+        name: 'Développé couché haltères',
+        category: 'Pectoraux',
+        primaryMuscles: ['Grand pectoral'],
+        secondaryMuscles: ['Deltoïde antérieur', 'Triceps'],
+        equipment: 'Banc plat & Haltères',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 10, defaultWeight: 14, defaultRest: 90,
+        postureTip: 'Resserrez les omoplates sur le banc, descendez les haltères au niveau de la poitrine avec les coudes à 45°.',
+        gifMatch: {
+          muscles: ['pectorals'],
+          exact: ['dumbbell bench press', 'dumbbell flat bench press'],
+          require: ['dumbbell', 'bench', 'press'],
+          bonus: ['flat'],
+          avoid: ['incline', 'decline', 'close', 'neutral', 'one arm', 'alternate', 'twist', 'ball', 'floor', 'fly', 'squeeze', 'hammer']
+        }
+      },
+      {
+        id: 'dev-incline-halteres',
+        name: 'Développé incliné haltères',
+        category: 'Pectoraux',
+        primaryMuscles: ['Haut des pectoraux'],
+        secondaryMuscles: ['Deltoïde antérieur', 'Triceps'],
+        equipment: 'Banc incliné 30° & Haltères',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 12, defaultRest: 90,
+        postureTip: 'Gardez les épaules basses loin des oreilles et contrôlez la descente sur 2 secondes.',
+        gifMatch: {
+          muscles: ['pectorals'],
+          exact: ['dumbbell incline bench press', 'dumbbell incline press'],
+          require: ['dumbbell', 'incline', 'press'],
+          bonus: ['bench'],
+          avoid: ['fly', 'twist', 'hammer', 'one arm', 'alternate', 'squeeze', 'decline', 'close', 'reverse', 'ball']
+        }
+      },
+      {
+        id: 'ecartes-machine',
+        name: 'Écartés à la machine (Pec Deck)',
+        category: 'Pectoraux',
+        primaryMuscles: ['Grand pectoral'],
+        secondaryMuscles: ['Deltoïde antérieur'],
+        equipment: 'Machine Pec Deck / Poulie',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 25, defaultRest: 60,
+        postureTip: 'Gardez les coudes légèrement fléchis et ramenez les bras devant le sternum en contractant.',
+        gifMatch: {
+          muscles: ['pectorals'],
+          exact: ['lever seated fly', 'pec deck fly', 'machine fly', 'cable standing fly'],
+          require: ['fly'],
+          bonus: ['lever', 'seated', 'pec', 'deck', 'machine', 'cable', 'standing'],
+          avoid: ['reverse', 'incline', 'decline', 'one arm', 'band', 'dumbbell', 'rear', 'lying', 'ball']
+        }
+      },
+      {
+        id: 'pompes',
+        name: 'Pompes',
+        category: 'Pectoraux',
+        primaryMuscles: ['Grand pectoral'],
+        secondaryMuscles: ['Triceps', 'Abdos'],
+        equipment: 'Poids du corps',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 0, defaultRest: 60,
+        postureTip: 'Alignez tête, épaules et bassin en gainant les abdos pour protéger le bas du dos.',
+        gifMatch: {
+          muscles: ['pectorals'],
+          exact: ['push-up', 'push up', 'pushup'],
+          require: ['push'],
+          bonus: ['up', 'standard'],
+          avoid: ['diamond', 'decline', 'incline', 'clap', 'plyo', 'one arm', 'archer', 'spiderman', 'medicine', 'bosu', 'band', 'weighted', 'wide', 'close', 'knuckle', 'wall', 'kneeling', 'pike', 'dive']
+        }
+      },
+
+      // ==================== DOS (4) ====================
+      {
+        id: 'tirage-vertical',
+        name: 'Tirage vertical poulie haute',
+        category: 'Dos',
+        primaryMuscles: ['Grands dorsaux'],
+        secondaryMuscles: ['Biceps', 'Rhomboïdes'],
+        equipment: 'Poulie haute (barre large)',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 35, defaultRest: 90,
+        postureTip: 'Tirez la barre vers le haut de la poitrine en abaissant les coudes vers les hanches.',
+        gifMatch: {
+          muscles: ['lats'],
+          exact: ['cable lat pulldown', 'cable wide grip lat pulldown', 'wide grip lat pulldown', 'lat pulldown'],
+          require: ['pulldown'],
+          bonus: ['cable', 'lat', 'wide', 'grip'],
+          avoid: ['close', 'reverse', 'underhand', 'single', 'one arm', 'behind', 'straight arm', 'kneeling', 'band', 'rope', 'v-bar']
+        }
+      },
+      {
+        id: 'tirage-horizontal',
+        name: 'Tirage horizontal poulie basse',
+        category: 'Dos',
+        primaryMuscles: ['Rhomboïdes', 'Grands dorsaux'],
+        secondaryMuscles: ['Biceps', 'Deltoïde postérieur'],
+        equipment: 'Poulie basse (prise serrée)',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 35, defaultRest: 90,
+        postureTip: 'Buste droit et fixe, poitrine fière : serrez fort les omoplates en fin de tirage.',
+        gifMatch: {
+          muscles: ['upper-back', 'lats'],
+          exact: ['cable seated row', 'seated cable row'],
+          require: ['cable', 'seated', 'row'],
+          bonus: ['low', 'close', 'narrow'],
+          avoid: ['high', 'standing', 'one arm', 'wide', 'rope', 'bent', 'straight', 'single', 'band', 'reverse', 'neck']
+        }
+      },
+      {
+        id: 'rowing-unilateral',
+        name: 'Rowing haltère unilatéral',
+        category: 'Dos',
+        primaryMuscles: ['Grand dorsal', 'Milieu du dos'],
+        secondaryMuscles: ['Biceps'],
+        equipment: 'Banc plat & Haltère',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 10, defaultWeight: 14, defaultRest: 60,
+        postureTip: 'Dos plat neutre, tirez le coude le long des côtes vers la hanche sans vriller le buste.',
+        gifMatch: {
+          muscles: ['upper-back', 'lats'],
+          exact: ['dumbbell one arm bent-over row', 'one arm dumbbell row', 'dumbbell bent over row'],
+          require: ['dumbbell', 'row'],
+          bonus: ['one arm', 'bent', 'over', 'single', 'bench'],
+          avoid: ['incline', 'reverse', 'upright', 'two', 'barbell', 'cable', 'band', 'kettlebell', 'rear', 'standing']
+        }
+      },
+      {
+        id: 'face-pull',
+        name: 'Face Pull à la poulie',
+        category: 'Dos',
+        primaryMuscles: ['Deltoïde postérieur', 'Rhomboïdes'],
+        secondaryMuscles: ['Trapèzes'],
+        equipment: 'Poulie haute (corde)',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 15, defaultWeight: 12, defaultRest: 60,
+        postureTip: 'Tirez la corde vers le front en écartant les mains, coudes hauts et omoplates bien serrées.',
+        gifMatch: {
+          muscles: ['delts', 'upper-back'],
+          exact: ['cable face pull', 'face pull', 'cable rear delt row', 'cable rope rear delt'],
+          require: ['cable'],
+          bonus: ['face', 'pull', 'rear', 'delt', 'rope', 'standing'],
+          avoid: ['bent', 'dumbbell', 'band', 'barbell', 'seated', 'one arm', 'lying', 'cross']
+        }
+      },
+
+      // ==================== ABDOS (4) ====================
+      {
+        id: 'gainage-planche',
+        name: 'Gainage planche',
+        category: 'Abdos',
+        primaryMuscles: ['Grand droit', 'Transverse'],
+        secondaryMuscles: ['Obliques', 'Épaules'],
+        equipment: 'Tapis de sol',
+        unit: 'sec',
+        defaultSets: 3, defaultValue: 40, defaultWeight: 0, defaultRest: 45,
+        postureTip: 'Coudes sous les épaules, nombril rentré : stoppez dès que les lombaires commencent à creuser.',
+        gifMatch: {
+          muscles: ['abs'],
+          exact: ['front plank', 'plank'],
+          require: ['plank'],
+          bonus: ['front', 'forearm', 'elbow'],
+          avoid: ['side', 'weighted', 'ball', 'bosu', 'band', 'reach', 'jack', 'shoulder tap', 'medicine', 'reverse', 'leg', 'arm', 'twist', 'up', 'walk', 'knee']
+        }
+      },
+      {
+        id: 'crunch-sol',
+        name: 'Crunch au sol',
+        category: 'Abdos',
+        primaryMuscles: ['Grand droit de l\'abdomen'],
+        secondaryMuscles: ['Obliques'],
+        equipment: 'Tapis de sol',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 15, defaultWeight: 0, defaultRest: 45,
+        postureTip: 'Décollez uniquement les omoplates en expirant, sans tirer sur la nuque avec les mains.',
+        gifMatch: {
+          muscles: ['abs'],
+          exact: ['crunch floor', 'floor crunch', 'crunch'],
+          require: ['crunch'],
+          bonus: ['floor', 'abdominal'],
+          avoid: ['bicycle', 'reverse', 'cable', 'decline', 'ball', 'oblique', 'twist', 'weighted', 'machine', 'tuck', 'cross', 'side', 'vertical', 'band', 'bench', 'standing', 'kneeling']
+        }
+      },
+      {
+        id: 'releve-genoux',
+        name: 'Relevé de genoux',
+        category: 'Abdos',
+        primaryMuscles: ['Bas des abdos', 'Grand droit'],
+        secondaryMuscles: ['Obliques'],
+        equipment: 'Chaise romaine / Barre',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 12, defaultWeight: 0, defaultRest: 60,
+        postureTip: 'Enroulez le bassin vers le haut en montant les genoux, sans balancer le corps.',
+        gifMatch: {
+          muscles: ['abs'],
+          exact: ['hanging knee raise', 'captains chair knee raise', 'vertical knee raise', 'hanging leg raise'],
+          require: ['raise'],
+          bonus: ['hanging', 'knee', 'captain', 'chair', 'vertical', 'leg'],
+          avoid: ['twist', 'oblique', 'side', 'weighted', 'medicine', 'bench', 'lying', 'floor', 'seated', 'band', 'ball']
+        }
+      },
+      {
+        id: 'russian-twist',
+        name: 'Rotation russe (Russian Twist)',
+        category: 'Abdos',
+        primaryMuscles: ['Obliques'],
+        secondaryMuscles: ['Grand droit'],
+        equipment: 'Tapis de sol',
+        unit: 'reps',
+        defaultSets: 3, defaultValue: 20, defaultWeight: 0, defaultRest: 45,
+        postureTip: 'Dos droit légèrement incliné, pivotez les épaules de chaque côté de façon fluide et contrôlée.',
+        gifMatch: {
+          muscles: ['abs'],
+          exact: ['russian twist'],
+          require: ['russian', 'twist'],
+          bonus: ['bodyweight', 'floor'],
+          avoid: ['medicine', 'plate', 'kettlebell', 'cable', 'band', 'ball', 'weighted', 'dumbbell', 'barbell']
+        }
+      }
+    ];
+
+    /* =========================================================================
+       2. CHARGEUR DE GIFS ANATOMIQUES (ExerciseGymGifsDB via jsDelivr + Cache)
+       ========================================================================= */
+    const GIF_CACHE_KEY = 'jdf_gif_cache_v1';
+    const CDN_BASE = 'https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0';
+    const RAW_BASE = 'https://raw.githubusercontent.com/JahelCuadrado/ExerciseGymGifsDB/main';
+    const MUSCLE_ENDPOINTS = ['pectorals', 'delts', 'lats', 'upper-back', 'abs'];
+
+    // Map { exerciseId: { primaryUrl, fallbackUrl } }
+    let resolvedGifs = {};
+
+    function normalizeText(str) {
+      return (str || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, ' ')
+        .trim();
+    }
+
+    function extractGifUrl(item, muscle, baseUrl) {
+      if (!item) return null;
+      if (item.gifUrl) {
+        if (item.gifUrl.startsWith('http')) {
+          return baseUrl === RAW_BASE
+            ? item.gifUrl.replace(CDN_BASE, RAW_BASE)
+            : item.gifUrl;
+        }
+        return `${baseUrl}/${item.gifUrl.replace(/^\/+/, '')}`;
+      }
+      if (item.file) {
+        return `${baseUrl}/${item.file.replace(/^\/+/, '')}`;
+      }
+      if (item.slug) {
+        return `${baseUrl}/${muscle}/${item.slug}.gif`;
+      }
+      return null;
+    }
+
+    function scoreGifCandidate(item, rule) {
+      const name = normalizeText(item.name || item.title || item.slug || '');
+      if (!name) return -999;
+
+      let score = 0;
+
+      // Expressions exactes prioritaires
+      for (const ex of (rule.exact || [])) {
+        const normEx = normalizeText(ex);
+        if (name === normEx) score += 120;
+        else if (name.includes(normEx)) score += 75;
+      }
+
+      // Mots-clés requis
+      for (const req of (rule.require || [])) {
+        if (name.includes(normalizeText(req))) score += 28;
+        else score -= 35;
+      }
+
+      // Mots-clés bonus
+      for (const bon of (rule.bonus || [])) {
+        if (name.includes(normalizeText(bon))) score += 14;
+      }
+
+      // Mots-clés à éviter
+      for (const av of (rule.avoid || [])) {
+        if (name.includes(normalizeText(av))) score -= 55;
+      }
+
+      // Léger bonus aux noms courts / standards
+      const wordCount = name.split(' ').length;
+      score += Math.max(0, 8 - wordCount) * 2;
+
+      return score;
+    }
+
+    async function fetchMuscleJson(muscle) {
+      const cdnUrl = `${CDN_BASE}/api/en/muscles/${muscle}.json`;
+      const rawUrl = `${RAW_BASE}/api/en/muscles/${muscle}.json`;
+      try {
+        const res = await fetch(cdnUrl);
+        if (!res.ok) throw new Error('jsDelivr HTTP ' + res.status);
+        const data = await res.json();
+        return { muscle, items: Array.isArray(data) ? data : (data.exercises || data.data || data.items || []) };
+      } catch (e) {
+        try {
+          const res2 = await fetch(rawUrl);
+          if (!res2.ok) throw new Error('Raw HTTP ' + res2.status);
+          const data2 = await res2.json();
+          return { muscle, items: Array.isArray(data2) ? data2 : (data2.exercises || data2.data || data2.items || []) };
+        } catch (e2) {
+          return { muscle, items: [] };
+        }
+      }
+    }
+
+    async function loadExerciseGifs() {
+      // 1. Vérifier le cache localStorage pour affichage instantané
+      try {
+        const cachedRaw = localStorage.getItem(GIF_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.map && Object.keys(cached.map).length >= 10) {
+            resolvedGifs = cached.map;
+            applyResolvedGifsToDOM();
+            return;
+          }
+        }
+      } catch (e) {}
+
+      // 2. Charger les 5 JSON en parallèle
+      const results = await Promise.all(MUSCLE_ENDPOINTS.map(fetchMuscleJson));
+      const byMuscle = {};
+      results.forEach(r => { byMuscle[r.muscle] = r.items; });
+
+      // 3. Associer le meilleur GIF à chacun des 16 exercices
+      const map = {};
+      EXERCISES_DB.forEach(ex => {
+        const rule = ex.gifMatch;
+        let bestItem = null;
+        let bestMuscle = rule.muscles[0];
+        let bestScore = -9999;
+
+        rule.muscles.forEach(m => {
+          const list = byMuscle[m] || [];
+          list.forEach(item => {
+            const sc = scoreGifCandidate(item, rule);
+            if (sc > bestScore) {
+              bestScore = sc;
+              bestItem = item;
+              bestMuscle = m;
+            }
+          });
+        });
+
+        if (bestItem) {
+          const primaryUrl = extractGifUrl(bestItem, bestMuscle, CDN_BASE);
+          const fallbackUrl = extractGifUrl(bestItem, bestMuscle, RAW_BASE);
+          if (primaryUrl) {
+            map[ex.id] = { primaryUrl, fallbackUrl };
+          }
+        }
+      });
+
+      resolvedGifs = map;
+      try {
+        localStorage.setItem(GIF_CACHE_KEY, JSON.stringify({ ts: Date.now(), map }));
+      } catch (e) {}
+
+      applyResolvedGifsToDOM();
+    }
+
+    function handleGifError(img) {
+      const fb = img.dataset.fallback;
+      if (fb && img.src !== fb && !img.dataset.triedFallback) {
+        img.dataset.triedFallback = '1';
+        img.src = fb;
+        return;
+      }
+      // En cas d'échec complet, masquer le shimmer proprement
+      const loader = img.parentElement && img.parentElement.querySelector('.gif-shimmer');
+      if (loader) loader.classList.add('hidden');
+    }
+
+    function handleGifLoad(img) {
+      img.classList.remove('opacity-0');
+      const loader = img.parentElement && img.parentElement.querySelector('.gif-shimmer');
+      if (loader) loader.classList.add('hidden');
+    }
+
+    function applyResolvedGifsToDOM() {
+      document.querySelectorAll('img[data-gif-ex]').forEach(img => {
+        const exId = img.dataset.gifEx;
+        const entry = resolvedGifs[exId];
+        if (!entry) return;
+        if (img.dataset.loadedUrl === entry.primaryUrl) return;
+        img.dataset.loadedUrl = entry.primaryUrl;
+        img.dataset.fallback = entry.fallbackUrl || '';
+        img.src = entry.primaryUrl;
+      });
+    }
+
+    function renderGifThumb(exId, sizeClass = 'w-20 h-20') {
+      const entry = resolvedGifs[exId];
+      const srcAttr = entry ? `src="${entry.primaryUrl}" data-loaded-url="${entry.primaryUrl}" data-fallback="${entry.fallbackUrl || ''}"` : '';
+      return `
+        <button type="button" onclick="event.stopPropagation(); openExerciseModal('${exId}')" title="Agrandir l'animation" class="group relative ${sizeClass} shrink-0 rounded-2xl bg-white border border-slate-200 hover:border-red-400 flex items-center justify-center overflow-hidden transition-all shadow-sm p-1">
+          <div class="gif-shimmer absolute inset-0"></div>
+          <img data-gif-ex="${exId}" ${srcAttr} alt="" loading="lazy" onload="handleGifLoad(this)" onerror="handleGifError(this)" class="w-full h-full object-contain relative z-10 opacity-0 transition-opacity duration-300" />
+        </button>
+      `;
+    }
+
+    /* =========================================================================
+       3. PROGRAMMES PRÊTS À L'EMPLOI
+       ========================================================================= */
+    const WORKOUT_TEMPLATES = [
+      {
+        id: 'haut-complet',
+        title: 'Haut du corps Complet',
+        subtitle: 'Pecs, Dos, Épaules & Abdos',
+        badge: 'Recommandé',
+        exerciseIds: ['dev-couche-halteres', 'tirage-vertical', 'dev-militaire-barre', 'tirage-horizontal', 'gainage-planche']
+      },
+      {
+        id: 'pecs-epaules',
+        title: 'Pectoraux & Épaules',
+        subtitle: 'Poussée & deltoïdes',
+        badge: 'Poussée',
+        exerciseIds: ['dev-couche-halteres', 'dev-incline-halteres', 'ecartes-machine', 'dev-epaules-halteres', 'elevations-laterales']
+      },
+      {
+        id: 'dos-posture-gainage',
+        title: 'Dos, Posture & Gainage',
+        subtitle: 'Tirage, épaules & abdos',
+        badge: 'Posture',
+        exerciseIds: ['tirage-vertical', 'tirage-horizontal', 'rowing-unilateral', 'face-pull', 'gainage-planche', 'crunch-sol']
+      },
+      {
+        id: 'seance-libre',
+        title: 'Séance libre',
+        subtitle: 'Composez votre séance',
+        badge: 'Sur mesure',
+        exerciseIds: []
+      }
+    ];
+
+    /* =========================================================================
+       4. ÉTAT GLOBAL & LOCALSTORAGE
+       ========================================================================= */
+    const STORAGE_KEY = 'john_david_fitness_gifs_v1';
+
+    let appState = {
+      activeTab: 'seance',
+      selectedCategory: 'Tous',
+      soundEnabled: true,
+      autoRestSec: 90,
+      historyOpen: false,
+      session: null,
+      history: []
+    };
+
+    function createExerciseEntry(ex) {
+      const sets = [];
+      for (let i = 0; i < ex.defaultSets; i++) {
+        sets.push({
+          id: 's_' + Math.random().toString(36).slice(2, 9),
+          weight: ex.defaultWeight,
+          value: ex.defaultValue,
+          done: false
+        });
+      }
+      return {
+        uid: 'ex_' + Math.random().toString(36).slice(2, 9),
+        exerciseId: ex.id,
+        name: ex.name,
+        category: ex.category,
+        postureTip: ex.postureTip,
+        unit: ex.unit,
+        restSec: ex.defaultRest,
+        tipOpen: false,
+        sets
+      };
+    }
+
+    function buildSessionFromTemplate(templateId) {
+      const tpl = WORKOUT_TEMPLATES.find(t => t.id === templateId) || WORKOUT_TEMPLATES[0];
+      const exercises = tpl.exerciseIds
+        .map(id => EXERCISES_DB.find(e => e.id === id))
+        .filter(Boolean)
+        .map(createExerciseEntry);
+
+      return {
+        templateId: tpl.id,
+        title: tpl.title,
+        startedAt: Date.now(),
+        exercises
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) appState = { ...appState, ...JSON.parse(raw) };
+      } catch (e) {}
+      if (!appState.session) appState.session = buildSessionFromTemplate('haut-complet');
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {}
+    }
+
+    /* =========================================================================
+       5. NAVIGATION & TOASTS
+       ========================================================================= */
+    function switchTab(tab) {
+      appState.activeTab = tab;
+      saveState();
+
+      ['seance', 'exercices', 'chrono'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== tab);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.className = active
+          ? 'nav-btn px-4 py-2 rounded-lg text-sm font-bold transition-all flex items-center gap-2 bg-red-600 text-white shadow-sm'
+          : 'nav-btn px-4 py-2 rounded-lg text-sm font-semibold transition-all flex items-center gap-2 text-slate-600 hover:text-slate-900';
+      });
+
+      document.querySelectorAll('.nav-btn-mobile').forEach(btn => {
+        const active = btn.dataset.nav === tab;
+        btn.classList.toggle('text-red-600', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+
+      applyResolvedGifsToDOM();
+      updateMiniChronoVisibility();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message, actionLabel = null, actionCallback = null) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto w-full bg-slate-900 text-white px-4 py-3 rounded-2xl shadow-xl flex items-center justify-between gap-3 text-sm font-semibold transition-all duration-300 opacity-0 -translate-y-2';
+
+      const span = document.createElement('span');
+      span.textContent = message;
+      toast.appendChild(span);
+
+      if (actionLabel && actionCallback) {
+        const btn = document.createElement('button');
+        btn.className = 'px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shrink-0 transition';
+        btn.textContent = actionLabel;
+        btn.onclick = () => { actionCallback(); toast.remove(); };
+        toast.appendChild(btn);
+      }
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.remove('opacity-0', '-translate-y-2'));
+      setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, actionLabel ? 4200 : 2800);
+    }
+
+    /* =========================================================================
+       6. ONGLET 1 : MA SÉANCE & HISTORIQUE PLIABLE
+       ========================================================================= */
+    function renderTemplates() {
+      const container = document.getElementById('templates-container');
+      container.innerHTML = WORKOUT_TEMPLATES.map(tpl => {
+        const isCurrent = appState.session && appState.session.templateId === tpl.id;
+        return `
+          <button onclick="selectTemplate('${tpl.id}')" class="text-left p-3.5 rounded-xl border transition-all active:scale-[0.98] ${
+            isCurrent
+              ? 'bg-red-50/70 border-red-400 ring-1 ring-red-400/30'
+              : 'bg-slate-50 border-slate-200 hover:border-slate-300 hover:bg-white'
+          }">
+            <div class="flex items-center justify-between gap-2 mb-1">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md ${
+                isCurrent ? 'bg-red-600 text-white' : 'bg-slate-200 text-slate-600'
+              }">${tpl.badge}</span>
+              ${isCurrent ? '<span class="text-[10px] font-bold text-red-600">Actif</span>' : ''}
+            </div>
+            <p class="text-sm font-bold text-slate-900 leading-snug">${tpl.title}</p>
+            <p class="text-xs text-slate-500 mt-0.5">${tpl.subtitle}</p>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectTemplate(templateId) {
+      appState.session = buildSessionFromTemplate(templateId);
+      saveState();
+      renderTemplates();
+      renderSession();
+      showToast('Programme chargé : ' + appState.session.title);
+    }
+
+    function renderAutoRestControls() {
+      [0, 60, 90, 120].forEach(sec => {
+        const btn = document.getElementById('autorest-btn-' + sec);
+        btn.className = appState.autoRestSec === sec
+          ? 'px-3 py-1 rounded-lg text-xs font-bold bg-red-600 text-white shadow-sm transition'
+          : 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition';
+      });
+    }
+
+    function setAutoRestOption(sec) {
+      appState.autoRestSec = sec;
+      saveState();
+      renderAutoRestControls();
+    }
+
+    function togglePostureTip(exUid) {
+      const ex = appState.session.exercises.find(e => e.uid === exUid);
+      if (!ex) return;
+      ex.tipOpen = !ex.tipOpen;
+      renderSession();
+    }
+
+    function renderSession() {
+      const session = appState.session;
+      document.getElementById('session-title').textContent = session.title;
+
+      let totalSets = 0, doneSets = 0;
+      session.exercises.forEach(ex => ex.sets.forEach(s => { totalSets++; if (s.done) doneSets++; }));
+
+      const pct = totalSets > 0 ? Math.round((doneSets / totalSets) * 100) : 0;
+      document.getElementById('session-progress-text').textContent = `${doneSets} / ${totalSets} séries (${pct}%)`;
+      document.getElementById('session-progress-bar').style.width = pct + '%';
+
+      const list = document.getElementById('active-exercises-list');
+      if (session.exercises.length === 0) {
+        list.innerHTML = `
+          <div class="bg-white border-2 border-dashed border-slate-200 rounded-2xl p-8 text-center space-y-3">
+            <p class="text-slate-800 font-bold">Votre séance libre est vide</p>
+            <p class="text-xs text-slate-500">Ajoutez des exercices depuis la bibliothèque.</p>
+            <button onclick="switchTab('exercices')" class="px-5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-sm shadow-sm transition">Choisir des exercices</button>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = session.exercises.map(ex => {
+        const unitLabel = ex.unit === 'sec' ? 'Secondes' : 'Répétitions';
+        const showWeight = ex.unit === 'reps';
+        const allDone = ex.sets.length > 0 && ex.sets.every(s => s.done);
+
+        return `
+          <div class="bg-white border ${allDone ? 'border-emerald-400 ring-1 ring-emerald-400/20' : 'border-slate-200'} rounded-2xl p-4 sm:p-5 shadow-sm transition-all">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex items-start gap-3 min-w-0">
+                ${renderGifThumb(ex.exerciseId, 'w-20 h-20')}
+                <div class="min-w-0 pt-0.5">
+                  <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 border border-slate-200">${ex.category}</span>
+                  <h3 onclick="openExerciseModal('${ex.exerciseId}')" class="cursor-pointer text-base sm:text-lg font-extrabold text-slate-900 mt-1 leading-snug hover:text-red-600 transition">${ex.name}</h3>
+                  <button onclick="togglePostureTip('${ex.uid}')" class="mt-1 text-xs font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5 transition-transform ${ex.tipOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+                    Conseil posture
+                  </button>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button onclick="launchRestTimer(${ex.restSec})" title="Lancer le repos" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-700 hover:text-red-600 text-xs font-bold border border-slate-200 transition flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  Repos
+                </button>
+                <button onclick="removeExerciseFromSession('${ex.uid}')" title="Supprimer" class="p-2 rounded-xl bg-slate-100 hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 transition">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                </button>
+              </div>
+            </div>
+
+            ${ex.tipOpen ? `
+              <div class="mb-3.5 bg-amber-50 border border-amber-200 rounded-xl p-3 text-xs text-amber-950 leading-snug">
+                <strong>Posture :</strong> ${ex.postureTip}
+              </div>
+            ` : ''}
+
+            <div class="grid ${showWeight ? 'grid-cols-12' : 'grid-cols-10'} gap-2 text-[11px] font-bold text-slate-400 uppercase tracking-wider px-1 mb-2">
+              <div class="col-span-2 text-center">Série</div>
+              ${showWeight ? '<div class="col-span-4 text-center">Charge (kg)</div>' : ''}
+              <div class="col-span-4 text-center">${unitLabel}</div>
+              <div class="col-span-2 text-center">Fait</div>
+            </div>
+
+            <div class="space-y-2">
+              ${ex.sets.map((set, idx) => `
+                <div class="grid ${showWeight ? 'grid-cols-12' : 'grid-cols-10'} gap-2 items-center p-1.5 rounded-xl transition-colors ${set.done ? 'bg-emerald-50 border border-emerald-200' : 'bg-slate-50 border border-slate-100'}">
+                  <div class="col-span-2 flex justify-center">
+                    <span class="w-7 h-7 rounded-lg ${set.done ? 'bg-emerald-500 text-white' : 'bg-white text-slate-600 border border-slate-200'} text-xs font-extrabold flex items-center justify-center">${idx + 1}</span>
+                  </div>
+                  ${showWeight ? `
+                    <div class="col-span-4">
+                      <input type="number" step="0.5" min="0" value="${set.weight}" onchange="updateSetField('${ex.uid}', '${set.id}', 'weight', this.value)" class="w-full py-2 px-2 rounded-lg bg-white border border-slate-200 focus:border-red-500 text-center text-sm font-bold text-slate-900 outline-none" />
+                    </div>
+                  ` : ''}
+                  <div class="col-span-4">
+                    <input type="number" min="1" value="${set.value}" onchange="updateSetField('${ex.uid}', '${set.id}', 'value', this.value)" class="w-full py-2 px-2 rounded-lg bg-white border border-slate-200 focus:border-red-500 text-center text-sm font-bold text-slate-900 outline-none" />
+                  </div>
+                  <div class="col-span-2 flex justify-center">
+                    <button onclick="toggleSetDone('${ex.uid}', '${set.id}')" class="w-10 h-10 rounded-xl flex items-center justify-center transition-all active:scale-90 ${
+                      set.done
+                        ? 'bg-emerald-500 text-white shadow-sm'
+                        : 'bg-white hover:bg-slate-100 text-slate-400 border border-slate-300'
+                    }">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+              <button onclick="addSet('${ex.uid}')" class="text-xs font-bold text-red-600 hover:text-red-700 flex items-center gap-1 py-1.5 px-2.5 rounded-lg hover:bg-red-50 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                + Série
+              </button>
+              ${ex.sets.length > 1 ? `
+                <button onclick="removeLastSet('${ex.uid}')" class="text-xs font-semibold text-slate-400 hover:text-red-600 py-1.5 px-2 rounded-lg transition">
+                  Supprimer la dernière
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateSetField(exUid, setId, field, value) {
+      const ex = appState.session.exercises.find(e => e.uid === exUid);
+      if (!ex) return;
+      const set = ex.sets.find(s => s.id === setId);
+      if (!set) return;
+      set[field] = Math.max(0, parseFloat(value) || 0);
+      saveState();
+    }
+
+    function toggleSetDone(exUid, setId) {
+      const ex = appState.session.exercises.find(e => e.uid === exUid);
+      if (!ex) return;
+      const set = ex.sets.find(s => s.id === setId);
+      if (!set) return;
+      set.done = !set.done;
+      saveState();
+      renderSession();
+
+      if (set.done) {
+        if (appState.autoRestSec > 0) {
+          launchRestTimer(appState.autoRestSec, true);
+        } else {
+          showToast(
+            `Série validée ! Repos conseillé : ${formatSecShort(ex.restSec)}`,
+            'Lancer repos',
+            () => launchRestTimer(ex.restSec)
+          );
+        }
+      }
+    }
+
+    function addSet(exUid) {
+      const ex = appState.session.exercises.find(e => e.uid === exUid);
+      if (!ex) return;
+      const last = ex.sets[ex.sets.length - 1] || { weight: 0, value: 12 };
+      ex.sets.push({ id: 's_' + Math.random().toString(36).slice(2, 9), weight: last.weight, value: last.value, done: false });
+      saveState();
+      renderSession();
+    }
+
+    function removeLastSet(exUid) {
+      const ex = appState.session.exercises.find(e => e.uid === exUid);
+      if (!ex || ex.sets.length <= 1) return;
+      ex.sets.pop();
+      saveState();
+      renderSession();
+    }
+
+    function removeExerciseFromSession(exUid) {
+      appState.session.exercises = appState.session.exercises.filter(e => e.uid !== exUid);
+      saveState();
+      renderSession();
+      showToast('Exercice retiré de la séance.');
+    }
+
+    // Historique pliable dans Ma Séance
+    function toggleHistorySection() {
+      appState.historyOpen = !appState.historyOpen;
+      saveState();
+      renderHistorySection();
+    }
+
+    function renderHistorySection() {
+      const pill = document.getElementById('history-count-pill');
+      const body = document.getElementById('history-section-body');
+      const chevron = document.getElementById('history-chevron');
+
+      pill.textContent = appState.history.length;
+      body.classList.toggle('hidden', !appState.historyOpen);
+      chevron.classList.toggle('rotate-180', appState.historyOpen);
+
+      if (appState.history.length === 0) {
+        body.innerHTML = `<p class="text-center text-xs text-slate-500 py-4">Aucune séance enregistrée pour le moment. Validez vos séries puis cliquez sur « Terminer et enregistrer ».</p>`;
+        return;
+      }
+
+      body.innerHTML = appState.history.map(item => `
+        <div class="bg-white border border-slate-200 rounded-2xl p-4 space-y-2 shadow-sm">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold text-red-600">${item.date}</p>
+              <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${item.title}</h4>
+              <p class="text-xs text-slate-500 mt-0.5">${item.exerciseCount || 0} exercices • ${item.completedSets}/${item.totalSets} séries • ${item.totalVolume || 0} kg • ${item.durationMin} min</p>
+            </div>
+            <button onclick="deleteHistoryItem('${item.id}')" class="p-2 rounded-xl bg-slate-50 hover:bg-red-50 text-slate-400 hover:text-red-600 border border-slate-200 transition" title="Supprimer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            </button>
+          </div>
+          ${item.details && item.details.length > 0 ? `
+            <div class="pt-2 border-t border-slate-100 space-y-1">
+              ${item.details.map(d => `<p class="text-[11px] text-slate-600">• <strong>${d.name}</strong> : ${d.summary}</p>`).join('')}
+            </div>
+          ` : ''}
+        </div>
+      `).join('');
+    }
+
+    function deleteHistoryItem(id) {
+      appState.history = appState.history.filter(h => h.id !== id);
+      saveState();
+      renderHistorySection();
+      showToast('Séance supprimée de l\'historique.');
+    }
+
+    /* =========================================================================
+       7. ONGLET 2 : BIBLIOTHÈQUE D'EXERCICES
+       ========================================================================= */
+    function renderCategoryFilters() {
+      const container = document.getElementById('category-filters');
+      container.innerHTML = CATEGORIES.map(cat => {
+        const active = appState.selectedCategory === cat;
+        return `
+          <button onclick="selectCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs font-bold whitespace-nowrap transition-all ${
+            active
+              ? 'bg-red-600 text-white shadow-sm'
+              : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200'
+          }">${cat}</button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      appState.selectedCategory = cat;
+      renderCategoryFilters();
+      renderExercisesLibrary();
+    }
+
+    function renderExercisesLibrary() {
+      const query = (document.getElementById('exercise-search').value || '').toLowerCase().trim();
+      const filtered = EXERCISES_DB.filter(ex => {
+        const matchCat = appState.selectedCategory === 'Tous' || ex.category === appState.selectedCategory;
+        const allText = `${ex.name} ${ex.equipment} ${ex.primaryMuscles.join(' ')} ${ex.secondaryMuscles.join(' ')}`.toLowerCase();
+        return matchCat && (!query || allText.includes(query));
+      });
+
+      document.getElementById('library-count').textContent = `${filtered.length} exercice${filtered.length > 1 ? 's' : ''}`;
+      const grid = document.getElementById('exercises-grid');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-500 text-sm">Aucun exercice ne correspond à votre recherche.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ex => {
+        const entry = resolvedGifs[ex.id];
+        const srcAttr = entry ? `src="${entry.primaryUrl}" data-loaded-url="${entry.primaryUrl}" data-fallback="${entry.fallbackUrl || ''}"` : '';
+        return `
+          <article class="bg-white border border-slate-200 hover:border-red-300 rounded-2xl overflow-hidden flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+            <div>
+              <!-- Miniature GIF animée sur fond blanc pur -->
+              <div onclick="openExerciseModal('${ex.id}')" class="cursor-pointer w-full h-52 bg-white border-b border-slate-100 flex items-center justify-center relative p-3">
+                <div class="gif-shimmer absolute inset-0"></div>
+                <img data-gif-ex="${ex.id}" ${srcAttr} alt="${ex.name}" loading="lazy" onload="handleGifLoad(this)" onerror="handleGifError(this)" class="w-full h-full object-contain relative z-10 opacity-0 transition-opacity duration-300" />
+                <span class="absolute top-3 left-3 z-20 px-2.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase tracking-wider bg-slate-100 text-slate-600 border border-slate-200">${ex.category}</span>
+              </div>
+
+              <div class="p-4 space-y-2.5">
+                <div>
+                  <h3 onclick="openExerciseModal('${ex.id}')" class="cursor-pointer text-base font-extrabold text-slate-900 leading-snug hover:text-red-600 transition">${ex.name}</h3>
+                  <div class="flex flex-wrap gap-1.5 mt-1.5">
+                    ${ex.primaryMuscles.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-50 text-red-700 border border-red-200/70">${m}</span>`).join('')}
+                    ${ex.secondaryMuscles.map(m => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">${m}</span>`).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-amber-50/80 border border-amber-200/80 rounded-xl p-2.5 flex items-start gap-2">
+                  <svg class="w-4 h-4 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                  </svg>
+                  <p class="text-xs text-amber-950 leading-snug"><strong>Conseil posture :</strong> ${ex.postureTip}</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="px-4 pb-4">
+              <button onclick="addExerciseToSession('${ex.id}')" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-red-600 text-white font-bold text-xs sm:text-sm transition active:scale-[0.98] flex items-center justify-center gap-1.5">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                + Séance
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function addExerciseToSession(exerciseId) {
+      const ex = EXERCISES_DB.find(e => e.id === exerciseId);
+      if (!ex) return;
+      appState.session.exercises.push(createExerciseEntry(ex));
+      saveState();
+      renderSession();
+      showToast(`« ${ex.name} » ajouté !`, 'Voir', () => switchTab('seance'));
+    }
+
+    /* =========================================================================
+       8. MODALE EXERCICE ÉPURÉE (UNIQUEMENT GIF + ZOOM x2)
+       ========================================================================= */
+    let modalZoomed = false;
+    let modalPanX = 0;
+    let modalPanY = 0;
+    let isDraggingModal = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+
+    function openExerciseModal(exerciseId) {
+      const ex = EXERCISES_DB.find(e => e.id === exerciseId);
+      if (!ex) return;
+
+      modalZoomed = false;
+      modalPanX = 0;
+      modalPanY = 0;
+
+      document.getElementById('modal-category').textContent = ex.category + ' • ' + ex.equipment;
+      document.getElementById('modal-title').textContent = ex.name;
+
+      const img = document.getElementById('modal-gif-img');
+      const loader = document.getElementById('modal-gif-loader');
+      const entry = resolvedGifs[ex.id];
+
+      img.classList.add('opacity-0');
+      loader.classList.remove('hidden');
+      img.alt = ex.name;
+      img.dataset.triedFallback = '';
+      img.dataset.fallback = entry ? (entry.fallbackUrl || '') : '';
+      img.onload = () => {
+        img.classList.remove('opacity-0');
+        loader.classList.add('hidden');
+      };
+      img.onerror = () => handleGifError(img);
+      img.src = entry ? entry.primaryUrl : '';
+
+      document.getElementById('modal-details').innerHTML = `
+        <div class="flex flex-wrap gap-1.5">
+          ${ex.primaryMuscles.map(m => `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-700 border border-red-200/80">${m}</span>`).join('')}
+          ${ex.secondaryMuscles.map(m => `<span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600">${m}</span>`).join('')}
+        </div>
+
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 flex items-start gap-2.5">
+          <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <p class="text-xs sm:text-sm text-amber-950 leading-snug"><strong>Conseil posture :</strong> ${ex.postureTip}</p>
+        </div>
+
+        <button onclick="addExerciseToSession('${ex.id}'); closeExerciseModal();" class="w-full py-3.5 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+          Ajouter à ma séance
+        </button>
+      `;
+
+      updateModalZoomUI();
+      document.getElementById('exercise-modal').classList.remove('hidden');
+    }
+
+    function closeExerciseModal() {
+      document.getElementById('exercise-modal').classList.add('hidden');
+    }
+
+    function toggleModalZoom() {
+      modalZoomed = !modalZoomed;
+      modalPanX = 0;
+      modalPanY = 0;
+      updateModalZoomUI();
+    }
+
+    function updateModalZoomUI() {
+      const vp = document.getElementById('modal-viewport');
+      const stage = document.getElementById('modal-stage');
+      const label = document.getElementById('btn-zoom-label');
+      const scale = modalZoomed ? 2 : 1;
+
+      vp.classList.toggle('zoomed', modalZoomed);
+      stage.style.transform = `translate(${modalPanX}px, ${modalPanY}px) scale(${scale})`;
+      label.textContent = modalZoomed ? '1×' : 'Zoom ×2';
+    }
+
+    function initModalPan() {
+      const vp = document.getElementById('modal-viewport');
+      const stage = document.getElementById('modal-stage');
+      const clamp = (v) => Math.max(-140, Math.min(140, v));
+
+      vp.addEventListener('mousedown', e => {
+        if (!modalZoomed || e.target.closest('button')) return;
+        isDraggingModal = true;
+        dragStartX = e.clientX - modalPanX;
+        dragStartY = e.clientY - modalPanY;
+        stage.classList.add('dragging');
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDraggingModal) return;
+        modalPanX = clamp(e.clientX - dragStartX);
+        modalPanY = clamp(e.clientY - dragStartY);
+        stage.style.transform = `translate(${modalPanX}px, ${modalPanY}px) scale(2)`;
+      });
+      window.addEventListener('mouseup', () => {
+        isDraggingModal = false;
+        stage.classList.remove('dragging');
+      });
+
+      vp.addEventListener('touchstart', e => {
+        if (!modalZoomed || e.touches.length !== 1 || e.target.closest('button')) return;
+        isDraggingModal = true;
+        dragStartX = e.touches[0].clientX - modalPanX;
+        dragStartY = e.touches[0].clientY - modalPanY;
+        stage.classList.add('dragging');
+      }, { passive: true });
+      vp.addEventListener('touchmove', e => {
+        if (!isDraggingModal || e.touches.length !== 1) return;
+        e.preventDefault();
+        modalPanX = clamp(e.touches[0].clientX - dragStartX);
+        modalPanY = clamp(e.touches[0].clientY - dragStartY);
+        stage.style.transform = `translate(${modalPanX}px, ${modalPanY}px) scale(2)`;
+      }, { passive: false });
+      vp.addEventListener('touchend', () => {
+        isDraggingModal = false;
+        stage.classList.remove('dragging');
+      });
+    }
+
+    /* =========================================================================
+       9. SAUVEGARDE : EXPORTER / IMPORTER (.JSON)
+       ========================================================================= */
+    let pendingBackupData = null;
+
+    function openBackupModal() {
+      pendingBackupData = null;
+      document.getElementById('backup-file-input').value = '';
+      document.getElementById('backup-import-preview').classList.add('hidden');
+
+      const exCount = appState.session ? appState.session.exercises.length : 0;
+      const histCount = appState.history ? appState.history.length : 0;
+
+      document.getElementById('backup-current-summary').innerHTML = `
+        <div>
+          <p class="text-xl font-extrabold text-red-600">${histCount}</p>
+          <p class="text-[11px] font-semibold text-slate-500">Séance${histCount > 1 ? 's' : ''} en historique</p>
+        </div>
+        <div>
+          <p class="text-xl font-extrabold text-slate-900">${exCount}</p>
+          <p class="text-[11px] font-semibold text-slate-500">Exercice${exCount > 1 ? 's' : ''} en cours</p>
+        </div>
+      `;
+
+      document.getElementById('backup-modal').classList.remove('hidden');
+    }
+
+    function closeBackupModal() {
+      pendingBackupData = null;
+      document.getElementById('backup-modal').classList.add('hidden');
+    }
+
+    function exportBackupFile() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+
+      const payload = {
+        app: 'John David Fitness',
+        version: 1,
+        exportedAt: now.toISOString(),
+        data: {
+          session: appState.session,
+          history: appState.history,
+          settings: {
+            autoRestSec: appState.autoRestSec,
+            soundEnabled: appState.soundEnabled
+          }
+        }
+      };
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `john-david-fitness-sauvegarde-${yyyy}-${mm}-${dd}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('Sauvegarde exportée avec succès !');
+    }
+
+    function handleBackupFileSelect(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          const data = parsed.data || parsed;
+          if (!data || (!Array.isArray(data.history) && !data.session)) {
+            throw new Error('Format non reconnu');
+          }
+
+          pendingBackupData = data;
+          const histLen = Array.isArray(data.history) ? data.history.length : 0;
+          const dateStr = parsed.exportedAt
+            ? new Date(parsed.exportedAt).toLocaleDateString('fr-FR')
+            : 'date inconnue';
+
+          document.getElementById('backup-import-info').textContent =
+            `Fichier valide : ${histLen} séance${histLen > 1 ? 's' : ''}, exporté le ${dateStr}`;
+          document.getElementById('backup-import-preview').classList.remove('hidden');
+        } catch (err) {
+          pendingBackupData = null;
+          document.getElementById('backup-import-preview').classList.add('hidden');
+          showToast('Fichier invalide. Sélectionnez une sauvegarde John David Fitness (.json).');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function cancelBackupImport() {
+      pendingBackupData = null;
+      document.getElementById('backup-file-input').value = '';
+      document.getElementById('backup-import-preview').classList.add('hidden');
+    }
+
+    function applyBackupImport(mode) {
+      if (!pendingBackupData) return;
+
+      if (mode === 'replace') {
+        if (pendingBackupData.session) appState.session = pendingBackupData.session;
+        appState.history = Array.isArray(pendingBackupData.history) ? pendingBackupData.history : [];
+        if (pendingBackupData.settings) {
+          if (typeof pendingBackupData.settings.autoRestSec === 'number') appState.autoRestSec = pendingBackupData.settings.autoRestSec;
+          if (typeof pendingBackupData.settings.soundEnabled === 'boolean') appState.soundEnabled = pendingBackupData.settings.soundEnabled;
+        }
+        showToast('Sauvegarde restaurée (tout remplacé) !');
+      } else if (mode === 'merge') {
+        const incoming = Array.isArray(pendingBackupData.history) ? pendingBackupData.history : [];
+        const existingIds = new Set(appState.history.map(h => h.id));
+        let added = 0;
+        incoming.forEach(item => {
+          if (item && item.id && !existingIds.has(item.id)) {
+            appState.history.push(item);
+            added++;
+          }
+        });
+        showToast(`Fusion terminée : ${added} séance${added > 1 ? 's' : ''} ajoutée${added > 1 ? 's' : ''} !`);
+      }
+
+      saveState();
+      renderSoundButton();
+      renderAutoRestControls();
+      renderTemplates();
+      renderSession();
+      renderHistorySection();
+      closeBackupModal();
+    }
+
+    /* =========================================================================
+       10. FIN DE SÉANCE
+       ========================================================================= */
+    function getSessionStats() {
+      let totalSets = 0, completedSets = 0, totalVolume = 0;
+      const details = [];
+
+      appState.session.exercises.forEach(ex => {
+        const doneList = ex.sets.filter(s => s.done);
+        ex.sets.forEach(s => {
+          totalSets++;
+          if (s.done) {
+            completedSets++;
+            if (ex.unit === 'reps' && s.weight > 0) totalVolume += s.weight * s.value;
+          }
+        });
+        if (doneList.length > 0) {
+          const summary = ex.unit === 'sec'
+            ? doneList.map(s => `${s.value}s`).join(', ')
+            : doneList.map(s => (s.weight > 0 ? `${s.weight}kg×${s.value}` : `${s.value} reps`)).join(', ');
+          details.push({ name: ex.name, summary });
+        }
+      });
+
+      const durationMin = Math.max(1, Math.round((Date.now() - (appState.session.startedAt || Date.now())) / 60000));
+      return { totalSets, completedSets, totalVolume: Math.round(totalVolume), durationMin, exerciseCount: appState.session.exercises.length, details };
+    }
+
+    function openFinishModal() {
+      const stats = getSessionStats();
+      document.getElementById('finish-summary-stats').innerHTML = `
+        <div><p class="text-xl font-extrabold text-red-600">${stats.completedSets}/${stats.totalSets}</p><p class="text-[11px] text-slate-500 font-semibold">Séries</p></div>
+        <div><p class="text-xl font-extrabold text-slate-900">${stats.totalVolume} kg</p><p class="text-[11px] text-slate-500 font-semibold">Volume</p></div>
+        <div><p class="text-xl font-extrabold text-slate-900">${stats.durationMin} min</p><p class="text-[11px] text-slate-500 font-semibold">Durée</p></div>
+      `;
+      document.getElementById('finish-modal').classList.remove('hidden');
+    }
+
+    function closeFinishModal() { document.getElementById('finish-modal').classList.add('hidden'); }
+
+    function confirmFinishSession() {
+      const stats = getSessionStats();
+      appState.history.unshift({
+        id: 'h_' + Date.now(),
+        date: new Date().toLocaleDateString('fr-FR', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+        title: appState.session.title,
+        ...stats
+      });
+      appState.session.startedAt = Date.now();
+      appState.session.exercises.forEach(ex => ex.sets.forEach(s => (s.done = false)));
+      appState.historyOpen = true;
+      saveState();
+      closeFinishModal();
+      renderSession();
+      renderHistorySection();
+      showToast('Séance enregistrée dans votre historique !');
+    }
+
+    /* =========================================================================
+       11. ONGLET 3 : CHRONO (MINUTEUR DE REPOS + CHRONOMÈTRE) & AUDIO
+       ========================================================================= */
+    let chronoMode = 'timer';
+    const RING_CIRCUMFERENCE = 2 * Math.PI * 98;
+
+    let timerTotalSec = 90;
+    let timerRemainingMs = 90000;
+    let timerRunning = false;
+    let timerEndTimestamp = 0;
+
+    let swElapsedMs = 0;
+    let swRunning = false;
+    let swStartTimestamp = 0;
+    let swLaps = [];
+
+    let audioCtx = null;
+
+    function playGentleChime() {
+      if (!appState.soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + i * 0.13);
+          gain.gain.setValueAtTime(0.001, now + i * 0.13);
+          gain.gain.exponentialRampToValueAtTime(0.16, now + i * 0.13 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.13 + 0.4);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + i * 0.13);
+          osc.stop(now + i * 0.13 + 0.42);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      appState.soundEnabled = !appState.soundEnabled;
+      saveState();
+      renderSoundButton();
+      if (appState.soundEnabled) playGentleChime();
+    }
+
+    function renderSoundButton() {
+      const btn = document.getElementById('header-sound-btn');
+      if (appState.soundEnabled) {
+        btn.className = 'p-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 transition-colors';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>`;
+      } else {
+        btn.className = 'p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-400 border border-slate-200 transition-colors';
+        btn.innerHTML = `<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/><path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/></svg>`;
+      }
+    }
+
+    function switchChronoMode(mode) {
+      chronoMode = mode;
+      const isTimer = mode === 'timer';
+      document.getElementById('chrono-panel-timer').classList.toggle('hidden', !isTimer);
+      document.getElementById('chrono-panel-stopwatch').classList.toggle('hidden', isTimer);
+
+      document.getElementById('mode-btn-timer').className = isTimer
+        ? 'py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-red-600 text-white shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+
+      document.getElementById('mode-btn-stopwatch').className = !isTimer
+        ? 'py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 bg-slate-900 text-white shadow-sm'
+        : 'py-3 px-4 rounded-xl text-sm font-bold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
+    }
+
+    function formatSecShort(sec) {
+      const m = Math.floor(sec / 60), s = sec % 60;
+      if (m === 0) return `${s}s`;
+      return s === 0 ? `${m}m` : `${m}m${s < 10 ? '0' : ''}${s}`;
+    }
+
+    function formatMMSS(ms) {
+      const totalSec = Math.ceil(Math.max(0, ms) / 1000);
+      return `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`;
+    }
+
+    function formatStopwatchTenth(ms) {
+      const totalTenths = Math.floor(ms / 100);
+      const t = totalTenths % 10;
+      const totalSec = Math.floor(totalTenths / 10);
+      return {
+        main: `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`,
+        tenth: `.${t}`
+      };
+    }
+
+    function setTimerPreset(sec) {
+      timerRunning = false;
+      timerTotalSec = sec;
+      timerRemainingMs = sec * 1000;
+      updateTimerUI();
+      updateMiniChronoVisibility();
+    }
+
+    function adjustTimer(deltaSec) {
+      const newMs = Math.max(5000, timerRemainingMs + deltaSec * 1000);
+      timerRemainingMs = newMs;
+      if (newMs > timerTotalSec * 1000) timerTotalSec = Math.ceil(newMs / 1000);
+      if (timerRunning) timerEndTimestamp = Date.now() + timerRemainingMs;
+      updateTimerUI();
+      updateMiniChronoVisibility();
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        timerRunning = false;
+        timerRemainingMs = Math.max(0, timerEndTimestamp - Date.now());
+      } else {
+        if (timerRemainingMs <= 0) timerRemainingMs = timerTotalSec * 1000;
+        timerRunning = true;
+        timerEndTimestamp = Date.now() + timerRemainingMs;
+      }
+      updateTimerUI();
+      updateMiniChronoVisibility();
+    }
+
+    function resetTimer() {
+      timerRunning = false;
+      timerRemainingMs = timerTotalSec * 1000;
+      updateTimerUI();
+      updateMiniChronoVisibility();
+    }
+
+    function launchRestTimer(sec, silentToast = false) {
+      switchChronoMode('timer');
+      timerTotalSec = sec;
+      timerRemainingMs = sec * 1000;
+      timerRunning = true;
+      timerEndTimestamp = Date.now() + timerRemainingMs;
+      updateTimerUI();
+      updateMiniChronoVisibility();
+      if (!silentToast) showToast(`Repos lancé : ${formatSecShort(sec)}`);
+    }
+
+    function updateTimerUI() {
+      document.getElementById('timer-display').textContent = formatMMSS(timerRemainingMs);
+      const ring = document.getElementById('timer-ring');
+      const ratio = timerTotalSec > 0 ? Math.max(0, Math.min(1, timerRemainingMs / (timerTotalSec * 1000))) : 0;
+      ring.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - ratio);
+      ring.style.stroke = timerRemainingMs === 0 ? '#10b981' : '#dc2626';
+
+      const label = document.getElementById('timer-status-label');
+      const btn = document.getElementById('timer-toggle-btn');
+
+      if (timerRunning) {
+        label.textContent = 'Repos en cours...';
+        btn.textContent = 'Pause';
+        btn.className = 'flex-1 py-4 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-base transition active:scale-[0.98] flex items-center justify-center gap-2';
+      } else {
+        label.textContent = timerRemainingMs === 0 ? 'Repos terminé !' : 'Repos prêt';
+        btn.textContent = timerRemainingMs < timerTotalSec * 1000 && timerRemainingMs > 0 ? 'Reprendre' : 'Démarrer';
+        btn.className = 'flex-1 py-4 px-6 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-base shadow-md shadow-red-600/25 transition active:scale-[0.98] flex items-center justify-center gap-2';
+      }
+    }
+
+    function toggleStopwatch() {
+      if (swRunning) {
+        swRunning = false;
+        swElapsedMs = Date.now() - swStartTimestamp;
+      } else {
+        swRunning = true;
+        swStartTimestamp = Date.now() - swElapsedMs;
+      }
+      updateStopwatchUI();
+      updateMiniChronoVisibility();
+    }
+
+    function resetStopwatch() {
+      swRunning = false;
+      swElapsedMs = 0;
+      swLaps = [];
+      updateStopwatchUI();
+      renderLaps();
+      updateMiniChronoVisibility();
+    }
+
+    function recordLap() {
+      const current = swRunning ? Date.now() - swStartTimestamp : swElapsedMs;
+      if (current <= 0) return;
+      swLaps.unshift(current);
+      renderLaps();
+    }
+
+    function renderLaps() {
+      const list = document.getElementById('sw-laps-list');
+      document.getElementById('sw-laps-count').textContent = `${swLaps.length} tour${swLaps.length > 1 ? 's' : ''}`;
+      if (swLaps.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-400 py-4">Appuyez sur « Tour » pendant l'effort pour enregistrer vos temps.</p>`;
+        return;
+      }
+      list.innerHTML = swLaps.map((ms, i) => {
+        const f = formatStopwatchTenth(ms);
+        return `
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm">
+            <span class="font-bold text-slate-500">Tour #${swLaps.length - i}</span>
+            <span class="font-mono font-extrabold text-slate-900">${f.main}<span class="text-red-600">${f.tenth}</span></span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateStopwatchUI() {
+      const f = formatStopwatchTenth(swElapsedMs);
+      document.getElementById('sw-display').innerHTML = `${f.main}<span class="text-3xl text-red-600">${f.tenth}</span>`;
+      const btn = document.getElementById('sw-toggle-btn');
+      if (swRunning) {
+        btn.textContent = 'Pause';
+        btn.className = 'py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-sm transition active:scale-95';
+      } else {
+        btn.textContent = swElapsedMs > 0 ? 'Reprendre' : 'Démarrer';
+        btn.className = 'py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md shadow-red-600/20 transition active:scale-95';
+      }
+    }
+
+    function updateMiniChronoVisibility() {
+      const bar = document.getElementById('mini-chrono-bar');
+      const shouldShow = appState.activeTab !== 'chrono' && (timerRunning || swRunning);
+      bar.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      const labelEl = document.getElementById('mini-chrono-label');
+      const timeEl = document.getElementById('mini-chrono-time');
+      const plus15Btn = document.getElementById('mini-plus15-btn');
+
+      if (timerRunning) {
+        labelEl.textContent = 'Repos en cours';
+        timeEl.textContent = formatMMSS(timerRemainingMs);
+        plus15Btn.classList.remove('hidden');
+      } else if (swRunning) {
+        labelEl.textContent = 'Chronomètre';
+        const f = formatStopwatchTenth(swElapsedMs);
+        timeEl.textContent = f.main + f.tenth;
+        plus15Btn.classList.add('hidden');
+      }
+    }
+
+    function toggleActiveMiniChrono() {
+      if (timerRunning) toggleTimer();
+      else if (swRunning) toggleStopwatch();
+    }
+
+    function stopActiveMiniChrono() {
+      if (timerRunning) resetTimer();
+      else if (swRunning) resetStopwatch();
+    }
+
+    setInterval(() => {
+      if (timerRunning) {
+        timerRemainingMs = Math.max(0, timerEndTimestamp - Date.now());
+        if (timerRemainingMs <= 0) {
+          timerRunning = false;
+          timerRemainingMs = 0;
+          playGentleChime();
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          showToast('Repos terminé ! Prêt pour la série suivante.');
+          updateMiniChronoVisibility();
+        }
+        updateTimerUI();
+      }
+      if (swRunning) {
+        swElapsedMs = Date.now() - swStartTimestamp;
+        updateStopwatchUI();
+      }
+      if ((timerRunning || swRunning) && appState.activeTab !== 'chrono') {
+        updateMiniChronoVisibility();
+      }
+    }, 50);
+
+    /* =========================================================================
+       12. INITIALISATION
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initModalPan();
+      renderSoundButton();
+      renderTemplates();
+      renderAutoRestControls();
+      renderSession();
+      renderHistorySection();
+      renderCategoryFilters();
+      renderExercisesLibrary();
+      switchChronoMode('timer');
+      updateTimerUI();
+      updateStopwatchUI();
+      switchTab(appState.activeTab || 'seance');
+      loadExerciseGifs();
+    });
+  </script>
+</body>
+</html>
